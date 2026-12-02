@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { photoSizes } from "@/features/photo-generator/constants/photo-sizes";
 
@@ -12,6 +12,7 @@ type GeneratePrintLayoutStepProps = {
   photo: File;
   photoSettings: PhotoSettings;
   photoCopies: PhotoCopies;
+  zoomFactor: number;
   onBack: () => void;
   onGenerate: (paperSize: PaperSize) => void;
 };
@@ -20,18 +21,26 @@ export function GeneratePrintLayoutStep({
   photo,
   photoSettings,
   photoCopies,
+  zoomFactor,
   onBack,
   onGenerate,
 }: GeneratePrintLayoutStepProps) {
   const [isGenerating, setIsGenerating] = useState(false);
   const [paperSize, setPaperSize] = useState<PaperSize>("a4");
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
 
   const totalCopies = Object.values(photoCopies).reduce(
     (total, quantity) => total + quantity,
     0,
   );
 
-  const photoUrl = URL.createObjectURL(photo);
+  useEffect(() => {
+    const objectUrl = URL.createObjectURL(photo);
+
+    setPhotoUrl(objectUrl);
+
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [photo]);
 
   async function handleGenerate() {
     try {
@@ -55,11 +64,22 @@ export function GeneratePrintLayoutStep({
 
         <div className="mt-6 flex flex-col gap-6 sm:flex-row">
           <div className="sm:w-48">
-            <img
-              src={photoUrl}
-              alt="Uploaded photo"
-              className="aspect-square w-full rounded-lg border border-slate-200 object-cover"
-            />
+            <div className="flex aspect-square items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-slate-100">
+              {photoUrl && (
+                <img
+                  src={photoUrl}
+                  alt="Uploaded photo"
+                  className="h-full w-full object-contain transition-transform duration-150"
+                  style={{
+                    transform: `scale(${zoomFactor})`,
+                  }}
+                />
+              )}
+            </div>
+
+            <p className="mt-2 text-xs font-medium text-[#0B5A7F]">
+              Zoom: {Math.round(zoomFactor * 100)}%
+            </p>
 
             <p className="mt-2 break-all text-xs text-slate-500">
               {photo.name}

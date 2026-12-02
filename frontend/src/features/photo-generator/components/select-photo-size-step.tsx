@@ -18,12 +18,14 @@ export type PhotoSettings = {
 
 type SelectPhotoSizeStepProps = {
   photo: File;
+  zoomFactor: number;
   onBack: () => void;
   onContinue: (settings: PhotoSettings) => void;
 };
 
 export function SelectPhotoSizeStep({
   photo,
+  zoomFactor,
   onBack,
   onContinue,
 }: SelectPhotoSizeStepProps) {
@@ -68,7 +70,10 @@ export function SelectPhotoSizeStep({
               <img
                 src={previewUrl}
                 alt="Uploaded customer photo"
-                className="max-h-full max-w-full object-contain"
+                className="max-h-full max-w-full object-contain transition-transform duration-150"
+                style={{
+                  transform: `scale(${zoomFactor})`,
+                }}
               />
             )}
           </div>
@@ -77,12 +82,18 @@ export function SelectPhotoSizeStep({
             <h2 className="text-lg font-semibold text-[#12263A]">
               Select Photo Size
             </h2>
+
             <p className="text-sm leading-5 text-slate-500">
               Choose one or more ID photo sizes you need.
             </p>
+
             <p className="mt-2 text-xs text-slate-500">
               Background:{" "}
               {backgrounds.find((item) => item.id === background)?.name}
+            </p>
+
+            <p className="mt-1 text-xs font-medium text-[#0B5A7F]">
+              Zoom: {Math.round(zoomFactor * 100)}%
             </p>
           </div>
         </div>
@@ -110,11 +121,16 @@ export function SelectPhotoSizeStep({
                   }`}
                 >
                   {previewUrl && (
-                    <img
-                      src={previewUrl}
-                      alt=""
-                      className="mb-2 h-9 w-7 object-cover"
-                    />
+                    <div className="mb-2 h-9 w-7 overflow-hidden">
+                      <img
+                        src={previewUrl}
+                        alt=""
+                        className="h-full w-full object-cover transition-transform duration-150"
+                        style={{
+                          transform: `scale(${zoomFactor})`,
+                        }}
+                      />
+                    </div>
                   )}
 
                   <span className="text-xs font-semibold text-[#12263A]">
@@ -136,9 +152,11 @@ export function SelectPhotoSizeStep({
 
             <div className="flex min-h-28 flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 p-3 text-center">
               <span className="text-xl font-bold text-[#0B5A7F]">•••</span>
+
               <span className="mt-1 text-xs font-semibold text-[#12263A]">
                 Other Sizes
               </span>
+
               <span className="text-[10px] text-slate-500">Coming later</span>
             </div>
           </div>
